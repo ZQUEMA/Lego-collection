@@ -270,6 +270,32 @@ label.inline {
   min-width: 200px;
 }
 
+.sortbar {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 300px;
+}
+
+.sortbar select {
+  flex: 1;
+  min-width: 0;
+}
+
+.gallery-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0 10px;
+  padding-bottom: 4px;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin-bottom: 8px;
+}
+
 .filters {
   display: grid;
   grid-template-columns: 1fr 1fr;
