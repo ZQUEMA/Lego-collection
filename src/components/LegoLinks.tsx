@@ -1,13 +1,15 @@
-import { designNumber, pickABrickUrl } from '../order'
+import { availability, candidateIds, designNumber, pickABrickUrl } from '../order'
 import type { MissingPart } from '../types'
 
 export function LegoLinks({ part }: { part: MissingPart }) {
   const design = designNumber(part.partNum)
-  if (!part.elementId && !design) return null
+  const status = availability(part)
   return (
     <span className="legolinks">
-      {part.elementId ? (
-        <a href={pickABrickUrl(part.elementId)} target="_blank" rel="noreferrer">
+      {status === 'refused' ? <strong className="warn">⚠ Introuvable chez LEGO</strong> : null}
+      {status === 'unnumbered' ? <strong className="warn">⚠ Sans numéro LEGO</strong> : null}
+      {status === 'orderable' ? (
+        <a href={pickABrickUrl(candidateIds(part).join(' '))} target="_blank" rel="noreferrer">
           Commander ↗
         </a>
       ) : null}

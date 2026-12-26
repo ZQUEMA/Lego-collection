@@ -3,12 +3,30 @@ import { LegoLinks } from '../components/LegoLinks'
 import { OrderParts } from '../components/OrderParts'
 import { useOwned } from '../hooks'
 import { englishToFrench } from '../i18n'
-import { combineMissing } from '../order'
+import { combineMissing, isElsewhere } from '../order'
 import { displayName, shortNumber } from '../search'
 import type { CopyRecord, MissingPart } from '../types'
 
 const pieces = (parts: MissingPart[]) => parts.reduce((n, p) => n + p.quantity, 0)
 const partsOf = (copies: CopyRecord[]) => copies.flatMap((c) => c.missingParts)
+
+function PartList({ parts }: { parts: MissingPart[] }) {
+  return (
+    <ul className="parts">
+      {parts.map((p) => (
+        <li key={p.id}>
+          {p.imageUrl ? <img src={p.imageUrl} alt="" loading="lazy" /> : <span className="noimg">✎</span>}
+          <span className="pname">
+            {englishToFrench(p.name)}
+            <small>{[p.partNum, p.colorName].filter(Boolean).join(' · ')}</small>
+            <LegoLinks part={p} />
+          </span>
+          <strong>×{p.quantity}</strong>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 export function OrderPage() {
   const owned = useOwned()
@@ -22,6 +40,8 @@ export function OrderPage() {
 
   const copies = sets.filter((e) => !excluded.has(e.set.setNum)).flatMap((e) => e.copies.filter((c) => c.missingParts.length > 0))
   const parts = combineMissing(partsOf(copies))
+  const elsewhere = parts.filter(isElsewhere)
+  const orderable = parts.filter((p) => !isElsewhere(p))
   const toggle = (setNum: string) => {
     const next = new Set(excluded)
     if (!next.delete(setNum)) next.add(setNum)
@@ -43,23 +63,15 @@ export function OrderPage() {
         ))}
         <OrderParts copies={copies} fileName="pieces-manquantes" />
       </div>
+      {elsewhere.length ? (
+        <div className="panel warnpanel">
+          <h2>⚠ À trouver ailleurs ({pieces(elsewhere)})</h2>
+          <PartList parts={elsewhere} />
+        </div>
+      ) : null}
       <div className="panel">
-        <h2>
-          {pieces(parts)} pièce{pieces(parts) > 1 ? 's' : ''} à commander
-        </h2>
-        <ul className="parts">
-          {parts.map((p) => (
-            <li key={p.id}>
-              {p.imageUrl ? <img src={p.imageUrl} alt="" loading="lazy" /> : <span className="noimg">✎</span>}
-              <span className="pname">
-                {englishToFrench(p.name)}
-                <small>{[p.partNum, p.colorName].filter(Boolean).join(' · ')}</small>
-                <LegoLinks part={p} />
-              </span>
-              <strong>×{p.quantity}</strong>
-            </li>
-          ))}
-        </ul>
+        <h2>À commander chez LEGO ({pieces(orderable)})</h2>
+        <PartList parts={orderable} />
       </div>
     </section>
   )

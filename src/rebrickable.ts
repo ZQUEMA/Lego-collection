@@ -21,6 +21,7 @@ export interface PartHit {
   imageUrl?: string
   quantity?: number
   isSpare?: boolean
+  colorId?: number
   elementId?: string
 }
 
@@ -184,7 +185,7 @@ export async function fetchSetRecord(setNum: string): Promise<SetRecord> {
 
 interface RbInvPart {
   part: { part_num: string; name: string; part_img_url: string | null }
-  color: { name: string }
+  color: { id: number; name: string }
   quantity: number
   is_spare: boolean
   element_id: string | null
@@ -199,8 +200,18 @@ export async function fetchSetParts(setNum: string): Promise<PartHit[]> {
     imageUrl: p.part.part_img_url ?? undefined,
     quantity: p.quantity,
     isSpare: p.is_spare,
+    colorId: p.color.id,
     elementId: p.element_id || undefined
   }))
+}
+
+export async function fetchElementIds(partNum: string, colorId: number): Promise<string[]> {
+  try {
+    return (await get<{ elements?: string[] }>(`/parts/${partNum}/colors/${colorId}/`)).elements ?? []
+  } catch (e) {
+    if (e instanceof NotFoundError) return []
+    throw e
+  }
 }
 
 interface RbPart {

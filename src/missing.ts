@@ -61,6 +61,7 @@ function toMissing(part: PartHit, quantity: number): MissingPart {
     imageUrl: part.imageUrl,
     quantity,
     ...(part.isSpare ? { isSpare: true } : {}),
+    ...(part.colorId === undefined ? {} : { colorId: part.colorId }),
     ...(part.elementId ? { elementId: part.elementId } : {})
   }
 }

@@ -34,7 +34,10 @@ export interface MissingPart {
   colorName?: string
   imageUrl?: string
   isSpare?: boolean
+  colorId?: number
   elementId?: string
+  elementIds?: string[]
+  refusedIds?: string[]
 }
 
 export interface CopyRecord {

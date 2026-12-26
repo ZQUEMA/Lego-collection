@@ -578,6 +578,32 @@ label.inline {
   margin-bottom: 12px;
 }
 
+.warn {
+  color: #8a4b00;
+}
+
+.warnpanel {
+  border: 2px solid var(--yellow);
+}
+
+.filebtn {
+  flex-direction: row;
+  margin: 0;
+  position: relative;
+}
+
+.filebtn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.filebtn:focus-within {
+  outline: 2px solid var(--ink);
+}
+
 .legolinks {
   display: flex;
   flex-wrap: wrap;
