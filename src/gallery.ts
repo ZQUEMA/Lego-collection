@@ -1,4 +1,5 @@
 import { characterNames, displayName, matchesFilter, type OwnedEntry } from './search'
+import { countMissing } from './missing'
 import type { CopyRecord, SetRecord } from './types'
 
 export type SortKey = 'number' | 'name' | 'release' | 'completion' | 'parts' | 'characters' | 'added' | 'purchaseDate' | 'price'
@@ -49,7 +50,7 @@ export function collectionLabel(set: SetRecord): string | undefined {
   return set.collection?.trim() || set.themeName
 }
 
-const missingCount = (copy: CopyRecord) => copy.missingParts.reduce((n, p) => n + p.quantity, 0)
+const missingCount = (copy: CopyRecord) => countMissing(copy).needed
 
 const incompleteness = (copy: CopyRecord) => missingCount(copy) * 10 + Number(!copy.hasBox) + Number(!copy.hasInstructions)
 

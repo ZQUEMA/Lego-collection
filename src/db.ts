@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { CollectionSnapshot, CopyRecord, SetRecord } from './types'
+import type { CollectionSnapshot, CopyRecord, MissingPart, SetRecord } from './types'
 
 export class CollectionDb extends Dexie {
   sets!: EntityTable<SetRecord, 'setNum'>
@@ -52,6 +52,14 @@ export async function saveSet(set: SetRecord) {
 
 export async function saveCopy(copy: CopyRecord) {
   await db.copies.put({ ...copy, updatedAt: now() })
+  notifyLocalChange()
+}
+
+export async function updateMissingParts(id: string, change: (missing: MissingPart[]) => MissingPart[]) {
+  await db.transaction('rw', db.copies, async () => {
+    const copy = await db.copies.get(id)
+    if (copy) await db.copies.put({ ...copy, missingParts: change(copy.missingParts), updatedAt: now() })
+  })
   notifyLocalChange()
 }
 

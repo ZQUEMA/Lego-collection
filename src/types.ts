@@ -33,6 +33,7 @@ export interface MissingPart {
   partNum?: string
   colorName?: string
   imageUrl?: string
+  isSpare?: boolean
 }
 
 export interface CopyRecord {

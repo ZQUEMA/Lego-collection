@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { englishToFrench } from '../i18n'
-import { deleteCopy, saveCopy } from '../db'
+import { deleteCopy, saveCopy, updateMissingParts } from '../db'
+import { countMissing } from '../missing'
 import type { CopyRecord } from '../types'
 import { MissingPartsDialog } from './MissingPartsDialog'
 
@@ -16,7 +17,7 @@ function Toggle({ label, value, onChange }: { label: string; value: boolean; onC
 export function CopyEditor({ copy, index, setNum }: { copy: CopyRecord; index: number; setNum: string }) {
   const [picking, setPicking] = useState(false)
   const patch = (p: Partial<CopyRecord>) => saveCopy({ ...copy, ...p })
-  const missingTotal = copy.missingParts.reduce((n, p) => n + p.quantity, 0)
+  const { needed, spare } = countMissing(copy)
 
   return (
     <div className="panel copy">
@@ -60,9 +61,12 @@ export function CopyEditor({ copy, index, setNum }: { copy: CopyRecord; index: n
       </label>
 
       <div className="row">
-        <h4>{missingTotal ? `Pièces manquantes (${missingTotal})` : 'Aucune pièce manquante'}</h4>
+        <h4>
+          {needed ? `Pièces manquantes (${needed})` : 'Aucune pièce manquante'}
+          {spare ? <small className="muted"> + {spare} supplémentaire{spare > 1 ? 's' : ''}</small> : null}
+        </h4>
         <button className="btn small" onClick={() => setPicking(true)}>
-          + Pièce manquante
+          Pointer les pièces
         </button>
       </div>
       {copy.missingParts.length ? (
@@ -72,7 +76,7 @@ export function CopyEditor({ copy, index, setNum }: { copy: CopyRecord; index: n
               {p.imageUrl ? <img src={p.imageUrl} alt="" loading="lazy" /> : <span className="noimg">✎</span>}
               <span className="pname">
                 {englishToFrench(p.name)}
-                <small>{[p.partNum, p.colorName].filter(Boolean).join(' · ')}</small>
+                <small>{[p.partNum, p.colorName, p.isSpare ? 'supplémentaire' : null].filter(Boolean).join(' · ')}</small>
               </span>
               <input
                 type="number"
@@ -99,11 +103,9 @@ export function CopyEditor({ copy, index, setNum }: { copy: CopyRecord; index: n
       {picking ? (
         <MissingPartsDialog
           setNum={setNum}
+          missing={copy.missingParts}
+          onChange={(change) => void updateMissingParts(copy.id, change)}
           onClose={() => setPicking(false)}
-          onPick={(part) => {
-            void patch({ missingParts: [...copy.missingParts, part] })
-            setPicking(false)
-          }}
         />
       ) : null}
     </div>

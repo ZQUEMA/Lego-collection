@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { englishToFrench } from '../i18n'
-import { fetchSetParts, spareParts, type PartHit } from '../rebrickable'
+import { spareParts } from '../missing'
+import { fetchSetParts, type PartHit } from '../rebrickable'
 
 export function SpareParts({ setNum }: { setNum: string }) {
   const [parts, setParts] = useState<PartHit[] | null>(null)

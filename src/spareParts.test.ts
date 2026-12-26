@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { spareParts, type PartHit } from './rebrickable'
+import { spareParts } from './missing'
+import type { PartHit } from './rebrickable'
 
 const part = (partNum: string, name: string, more: Partial<PartHit> = {}): PartHit => ({ partNum, name, colorName: 'Noir', quantity: 1, isSpare: true, ...more })
 
