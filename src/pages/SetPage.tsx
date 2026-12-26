@@ -4,6 +4,7 @@ import { deleteSetFromCollection, enrichFromSources } from '../addSet'
 import { minifigNameFr } from '../i18n'
 import { replaceWith } from '../router'
 import { CopyEditor } from '../components/CopyEditor'
+import { SpareParts } from '../components/SpareParts'
 import { COLLECTIONS, EPISODES, legoInstructionsUrl } from '../constants'
 import { blankCopy, db, saveCopy, saveSet } from '../db'
 import { characterNames, displayName, shortNumber } from '../search'
@@ -135,6 +136,8 @@ export function SetPage({ setNum }: { setNum: string }) {
           )}
         </div>
       </div>
+
+      <SpareParts key={set.setNum} setNum={set.setNum} />
 
       <div className="row">
         <h2>Mes exemplaires ({copies.length})</h2>

@@ -1,5 +1,5 @@
 import type { Minifig, SetRecord } from './types'
-import { colorFr, frenchQueryToEnglish } from './i18n'
+import { colorFr, englishToFrench, frenchQueryToEnglish } from './i18n'
 
 import { RELAY_URL } from './relay'
 
@@ -198,6 +198,16 @@ export async function fetchSetParts(setNum: string): Promise<PartHit[]> {
     quantity: p.quantity,
     isSpare: p.is_spare
   }))
+}
+
+export function spareParts(parts: PartHit[]): PartHit[] {
+  const merged = new Map<string, PartHit>()
+  for (const p of parts) {
+    if (!p.isSpare) continue
+    const key = `${p.partNum}-${p.colorName}`
+    merged.set(key, { ...p, quantity: (merged.get(key)?.quantity ?? 0) + (p.quantity ?? 1) })
+  }
+  return [...merged.values()].sort((a, b) => englishToFrench(a.name).localeCompare(englishToFrench(b.name), 'fr', { numeric: true }))
 }
 
 interface RbPart {
