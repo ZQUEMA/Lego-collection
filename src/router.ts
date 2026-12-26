@@ -6,6 +6,7 @@ export type Route =
   | { name: 'search' }
   | { name: 'set'; setNum: string }
   | { name: 'account' }
+  | { name: 'order' }
 
 export function parseHash(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?')
@@ -20,6 +21,8 @@ export function parseHash(hash: string): Route {
       return parts[1] ? { name: 'set', setNum: decodeURIComponent(parts[1]) } : { name: 'gallery' }
     case 'account':
       return { name: 'account' }
+    case 'order':
+      return { name: 'order' }
     default:
       return { name: 'gallery' }
   }
@@ -37,6 +40,8 @@ export function href(route: Route): string {
       return `#/set/${encodeURIComponent(route.setNum)}`
     case 'account':
       return '#/account'
+    case 'order':
+      return '#/order'
   }
 }
 

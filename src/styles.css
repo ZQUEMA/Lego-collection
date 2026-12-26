@@ -574,6 +574,10 @@ label.inline {
   color: var(--muted);
 }
 
+.orderlink {
+  margin-bottom: 12px;
+}
+
 .legolinks {
   display: flex;
   flex-wrap: wrap;
@@ -719,4 +723,15 @@ label.inline {
 
 .setpage .actions {
   margin-top: 12px;
+}
+
+.orderset {
+  font-size: 1rem;
+  color: inherit;
+}
+
+.orderset input {
+  width: 20px;
+  height: 20px;
+  flex: none;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { designNumber, orderLists, pickABrickUrl, withElementIds } from './order'
+import { combineMissing, designNumber, orderLists, pickABrickUrl, withElementIds } from './order'
 import type { PartHit } from './rebrickable'
 import type { MissingPart } from './types'
 
@@ -21,6 +21,18 @@ describe('commande LEGO', () => {
   it('additionne une pièce et son supplément, et compte celles sans numéro', () => {
     const list = [missing({ elementId: '1', quantity: 2 }), missing({ elementId: '1', isSpare: true }), missing({ source: 'text' })]
     expect(orderLists(list)).toEqual({ files: ['elementId,quantity\r\n1,3'], skipped: 1 })
+  })
+  it('regroupe la même pièce de plusieurs sets, sans mélanger couleurs ni textes libres', () => {
+    const list = [
+      missing({ id: 'a', elementId: '1', quantity: 2 }),
+      missing({ id: 'b', elementId: '1', quantity: 3 }),
+      missing({ id: 'c', elementId: '2' }),
+      missing({ id: 'd', partNum: '3024', colorName: 'Noir' }),
+      missing({ id: 'e', partNum: '3024', colorName: 'Blanc' }),
+      missing({ id: 'f', source: 'text' }),
+      missing({ id: 'g', source: 'text' })
+    ]
+    expect(combineMissing(list).map((m) => [m.id, m.quantity])).toEqual([['a', 5], ['c', 1], ['d', 1], ['e', 1], ['f', 1], ['g', 1]])
   })
   it('coupe au-delà de 200 pièces différentes', () => {
     const { files } = orderLists(Array.from({ length: 201 }, (_, i) => missing({ elementId: String(i + 1) })))

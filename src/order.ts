@@ -18,6 +18,16 @@ export function withElementIds(missing: MissingPart[], inventory: PartHit[]): Mi
   })
 }
 
+export function combineMissing(missing: MissingPart[]): MissingPart[] {
+  const combined = new Map<string, MissingPart>()
+  for (const m of missing) {
+    const key = m.elementId ?? (m.partNum ? partKey({ partNum: m.partNum, colorName: m.colorName }) : m.id)
+    const seen = combined.get(key)
+    combined.set(key, seen ? { ...seen, quantity: seen.quantity + m.quantity } : m)
+  }
+  return [...combined.values()]
+}
+
 export function orderLists(missing: MissingPart[]): { files: string[]; skipped: number } {
   const quantities = new Map<string, number>()
   for (const m of missing) if (m.elementId) quantities.set(m.elementId, (quantities.get(m.elementId) ?? 0) + m.quantity)

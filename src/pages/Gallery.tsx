@@ -49,6 +49,7 @@ export function Gallery() {
     )
 
   const copies = list.reduce((n, e) => n + e.copies.length, 0)
+  const toOrder = owned.flatMap((e) => e.copies).flatMap((c) => c.missingParts).reduce((n, p) => n + p.quantity, 0)
   const narrowed = active > 0 || filter.text.trim() !== ''
   const ascending = sort.direction === 'asc'
   const patch = (p: Partial<GalleryFilter>) => setFilter({ ...filter, ...p })
@@ -98,6 +99,11 @@ export function Gallery() {
           </button>
         </div>
       </div>
+      {toOrder ? (
+        <a className="btn small orderlink" href={href({ name: 'order' })}>
+          Commander les pièces manquantes ({toOrder})
+        </a>
+      ) : null}
       {open ? (
         <div className="panel gallery-filters">
           {choices.map(({ key, label, options }) => (

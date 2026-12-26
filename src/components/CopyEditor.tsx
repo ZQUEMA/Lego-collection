@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { englishToFrench } from '../i18n'
 import { deleteCopy, saveCopy, updateMissingParts } from '../db'
 import { countMissing } from '../missing'
-import type { CopyRecord, MissingPart } from '../types'
-import { designNumber, pickABrickUrl } from '../order'
+import type { CopyRecord } from '../types'
+import { shortNumber } from '../search'
+import { LegoLinks } from './LegoLinks'
 import { MissingPartsDialog } from './MissingPartsDialog'
 import { OrderParts } from './OrderParts'
 
@@ -13,25 +14,6 @@ function Toggle({ label, value, onChange }: { label: string; value: boolean; onC
       <span>{value ? '✓' : '✗'}</span>
       {label}
     </button>
-  )
-}
-
-function LegoLinks({ part }: { part: MissingPart }) {
-  const design = designNumber(part.partNum)
-  if (!part.elementId && !design) return null
-  return (
-    <span className="legolinks">
-      {part.elementId ? (
-        <a href={pickABrickUrl(part.elementId)} target="_blank" rel="noreferrer">
-          Commander ↗
-        </a>
-      ) : null}
-      {design ? (
-        <a href={pickABrickUrl(design)} target="_blank" rel="noreferrer">
-          Toutes couleurs ↗
-        </a>
-      ) : null}
-    </span>
   )
 }
 
@@ -122,7 +104,7 @@ export function CopyEditor({ copy, index, setNum }: { copy: CopyRecord; index: n
           ))}
         </ul>
       ) : null}
-      {copy.missingParts.length ? <OrderParts copy={copy} /> : null}
+      {copy.missingParts.length ? <OrderParts copies={[copy]} fileName={`pieces-${shortNumber(copy.setNum)}`} /> : null}
       {picking ? (
         <MissingPartsDialog
           setNum={setNum}

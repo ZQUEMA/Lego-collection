@@ -4,6 +4,7 @@ import { Gallery } from './pages/Gallery'
 import { AddSet } from './pages/AddSet'
 import { SearchPage } from './pages/SearchPage'
 import { SetPage } from './pages/SetPage'
+import { OrderPage } from './pages/OrderPage'
 import { AccountPage } from './pages/AccountPage'
 
 function SyncBadge() {
@@ -26,11 +27,11 @@ function SyncBadge() {
 
 export function App() {
   const route = useRoute()
-  const tab = route.name === 'set' ? 'gallery' : route.name
+  const tab = route.name === 'set' || route.name === 'order' ? 'gallery' : route.name
   return (
     <div className="app">
       <header className="top">
-        {route.name === 'set' || route.name === 'account' ? (
+        {route.name === 'set' || route.name === 'account' || route.name === 'order' ? (
           <button type="button" className="back" onClick={goBack}>
             <span aria-hidden>‹</span> Retour
           </button>
@@ -47,6 +48,7 @@ export function App() {
         {route.name === 'add' && <AddSet initialQuery={route.q} />}
         {route.name === 'search' && <SearchPage />}
         {route.name === 'set' && <SetPage setNum={route.setNum} />}
+        {route.name === 'order' && <OrderPage />}
         {route.name === 'account' && <AccountPage />}
       </main>
       <nav className="tabs">

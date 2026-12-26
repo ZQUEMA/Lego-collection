@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { updateMissingParts } from '../db'
 import { orderLists, pickABrickUrl, withElementIds } from '../order'
-import { fetchSetParts } from '../rebrickable'
-import { shortNumber } from '../search'
-import type { CopyRecord } from '../types'
+import { fetchSetParts, type PartHit } from '../rebrickable'
+import type { CopyRecord, MissingPart } from '../types'
 
 function download(name: string, content: string) {
   const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }))
@@ -14,7 +13,27 @@ function download(name: string, content: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
-export function OrderParts({ copy }: { copy: CopyRecord }) {
+function instructions(fileCount: number): string {
+  if (fileCount === 0) return 'Aucune pièce avec un numéro LEGO.'
+  if (fileCount === 1) return 'Liste téléchargée. Sur Pick a Brick, touche « Envoyer la liste » et choisis ce fichier.'
+  return `${fileCount} listes téléchargées (200 pièces différentes maximum chacune). Envoie-les une par une sur Pick a Brick.`
+}
+
+const lacksId = (copy: CopyRecord) => copy.missingParts.some((p) => p.source === 'inventory' && !p.elementId)
+
+async function resolveParts(copies: CopyRecord[]): Promise<MissingPart[]> {
+  const inventories = new Map<string, PartHit[]>()
+  for (const { setNum } of copies.filter(lacksId)) if (!inventories.has(setNum)) inventories.set(setNum, await fetchSetParts(setNum))
+  const resolved: MissingPart[] = []
+  for (const copy of copies) {
+    const inventory = lacksId(copy) ? inventories.get(copy.setNum) : undefined
+    if (inventory) await updateMissingParts(copy.id, (list) => withElementIds(list, inventory))
+    resolved.push(...(inventory ? withElementIds(copy.missingParts, inventory) : copy.missingParts))
+  }
+  return resolved
+}
+
+export function OrderParts({ copies, fileName }: { copies: CopyRecord[]; fileName: string }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
 
@@ -22,16 +41,10 @@ export function OrderParts({ copy }: { copy: CopyRecord }) {
     setBusy(true)
     setMessage(null)
     try {
-      let parts = copy.missingParts
-      if (parts.some((p) => p.source === 'inventory' && !p.elementId)) {
-        const inventory = await fetchSetParts(copy.setNum)
-        parts = withElementIds(parts, inventory)
-        await updateMissingParts(copy.id, (list) => withElementIds(list, inventory))
-      }
-      const { files, skipped } = orderLists(parts)
-      files.forEach((file, i) => download(`pieces-${shortNumber(copy.setNum)}${files.length > 1 ? `-${i + 1}` : ''}.csv`, file))
-      const done = files.length ? 'Liste téléchargée. Sur Pick a Brick, touche « Envoyer la liste » et choisis ce fichier.' : 'Aucune pièce avec un numéro LEGO.'
-      setMessage(skipped ? `${done} ${skipped} pièce${skipped > 1 ? 's' : ''} sans numéro LEGO à chercher à la main.` : done)
+      const { files, skipped } = orderLists(await resolveParts(copies))
+      files.forEach((file, i) => download(`${fileName}${files.length > 1 ? `-${i + 1}` : ''}.csv`, file))
+      const done = instructions(files.length)
+      setMessage(skipped ? `${done} ${skipped} référence${skipped > 1 ? 's' : ''} sans numéro LEGO à chercher à la main.` : done)
     } catch (e) {
       setMessage(e instanceof Error ? e.message : String(e))
     } finally {
@@ -42,7 +55,7 @@ export function OrderParts({ copy }: { copy: CopyRecord }) {
   return (
     <div className="order">
       <div className="actions">
-        <button type="button" className="btn small" disabled={busy} onClick={() => void exportList()}>
+        <button type="button" className="btn small" disabled={busy || copies.length === 0} onClick={() => void exportList()}>
           {busy ? 'Préparation…' : 'Télécharger la liste LEGO'}
         </button>
         <a className="btn small" href={pickABrickUrl()} target="_blank" rel="noreferrer">
