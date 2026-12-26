@@ -574,6 +574,10 @@ label.inline {
   color: var(--muted);
 }
 
+.surplus {
+  margin: 16px 0 8px;
+}
+
 .checklist {
   margin-top: 8px;
 }

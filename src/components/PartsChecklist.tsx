@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { englishToFrench, fold } from '../i18n'
-import { changeMissing, mergeParts, missingOf, partKey } from '../missing'
+import { changeMissing, mergeParts, missingOf, partKey, splitSpares } from '../missing'
 import { fetchSetParts, type PartHit } from '../rebrickable'
 import type { MissingPart } from '../types'
 
-type View = 'all' | 'missing' | 'spare'
+type View = 'all' | 'missing' | 'spare' | 'surplus'
 
 interface Props {
   setNum: string
@@ -32,20 +32,23 @@ export function PartsChecklist({ setNum, missing, onChange }: Props) {
     })
   }, [inventory, filter])
 
+  const surplusKeys = useMemo(() => new Set(splitSpares(inventory ?? []).packSurplus.map(partKey)), [inventory])
+
   if (error) return <p className="error">{error}</p>
   if (!inventory) return <p className="muted">Chargement de l'inventaire…</p>
 
   const views: Record<View, { label: string; parts: PartHit[] }> = {
     all: { label: 'Toutes', parts: found },
     missing: { label: 'Manquantes', parts: found.filter((p) => missingOf(missing, p) > 0) },
-    spare: { label: 'Supplémentaires', parts: found.filter((p) => p.isSpare) }
+    spare: { label: 'Supplémentaires', parts: found.filter((p) => p.isSpare && !surplusKeys.has(partKey(p))) },
+    surplus: { label: 'Surplus', parts: found.filter((p) => surplusKeys.has(partKey(p))) }
   }
   const shown = views[view].parts
 
   return (
     <>
       <div className="seg">
-        {(Object.keys(views) as View[]).map((v) => (
+        {(Object.keys(views) as View[]).filter((v) => v !== 'surplus' || surplusKeys.size > 0).map((v) => (
           <button key={v} type="button" className={view === v ? 'on' : ''} aria-pressed={view === v} onClick={() => setView(v)}>
             {views[v].label} ({views[v].parts.length})
           </button>
@@ -69,7 +72,7 @@ export function PartsChecklist({ setNum, missing, onChange }: Props) {
               {p.imageUrl ? <img src={p.imageUrl} alt="" loading="lazy" /> : <span className="noimg">?</span>}
               <span className="pname">
                 {name}
-                <small>{[p.partNum, p.colorName, `×${total}`, p.isSpare ? 'supplémentaire' : null].filter(Boolean).join(' · ')}</small>
+                <small>{[p.partNum, p.colorName, `×${total}`, surplusKeys.has(partKey(p)) ? 'en surplus' : p.isSpare ? 'supplémentaire' : null].filter(Boolean).join(' · ')}</small>
               </span>
               <span className="stepper">
                 <button

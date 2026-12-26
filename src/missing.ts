@@ -18,11 +18,24 @@ export function mergeParts(parts: PartHit[]): PartHit[] {
   return [...merged.values()]
 }
 
-export function spareParts(parts: PartHit[]): PartHit[] {
-  return mergeParts(parts.filter((p) => p.isSpare)).sort((a, b) =>
+const PACK_MIN_VARIANTS = 3
+
+const packVariant = (partNum: string) => /^(\d+)([a-z])$/.exec(partNum)
+
+export function splitSpares(parts: PartHit[]): { spares: PartHit[]; packSurplus: PartHit[] } {
+  const variants = new Map<string, Set<string>>()
+  for (const { partNum } of parts) {
+    const m = packVariant(partNum)
+    if (m) variants.set(m[1], (variants.get(m[1]) ?? new Set()).add(m[2]))
+  }
+  const fromPack = (p: PartHit) => (variants.get(packVariant(p.partNum)?.[1] ?? '')?.size ?? 0) >= PACK_MIN_VARIANTS
+  const all = mergeParts(parts.filter((p) => p.isSpare)).sort((a, b) =>
     englishToFrench(a.name).localeCompare(englishToFrench(b.name), 'fr', { numeric: true })
   )
+  return { spares: all.filter((p) => !fromPack(p)), packSurplus: all.filter(fromPack) }
 }
+
+export const countPieces = (parts: PartHit[]) => parts.reduce((n, p) => n + (p.quantity ?? 1), 0)
 
 export function missingOf(missing: MissingPart[], part: PartIdentity): number {
   const key = partKey(part)
