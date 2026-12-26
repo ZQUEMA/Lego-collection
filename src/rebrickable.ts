@@ -21,6 +21,7 @@ export interface PartHit {
   imageUrl?: string
   quantity?: number
   isSpare?: boolean
+  elementId?: string
 }
 
 export interface MinifigHit {
@@ -186,6 +187,7 @@ interface RbInvPart {
   color: { name: string }
   quantity: number
   is_spare: boolean
+  element_id: string | null
 }
 
 export async function fetchSetParts(setNum: string): Promise<PartHit[]> {
@@ -196,7 +198,8 @@ export async function fetchSetParts(setNum: string): Promise<PartHit[]> {
     colorName: colorFr(p.color.name),
     imageUrl: p.part.part_img_url ?? undefined,
     quantity: p.quantity,
-    isSpare: p.is_spare
+    isSpare: p.is_spare,
+    elementId: p.element_id || undefined
   }))
 }
 

@@ -60,7 +60,8 @@ function toMissing(part: PartHit, quantity: number): MissingPart {
     colorName: part.colorName,
     imageUrl: part.imageUrl,
     quantity,
-    ...(part.isSpare ? { isSpare: true } : {})
+    ...(part.isSpare ? { isSpare: true } : {}),
+    ...(part.elementId ? { elementId: part.elementId } : {})
   }
 }
 
